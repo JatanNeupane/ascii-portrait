@@ -24,13 +24,15 @@
       display: grid;
       grid-template-rows: auto 1fr auto;
       overflow: hidden;
-      background: radial-gradient(ellipse at 50% 52%, #241a24 0, #111016 38%, #09090d 76%);
+      background:
+        radial-gradient(ellipse at 50% 46%, #211923 0, #111016 42%, #09090d 78%),
+        #09090d;
     }
 
     header, footer {
       width: min(100%, 1500px);
       margin-inline: auto;
-      padding: 20px clamp(20px, 5vw, 72px);
+      padding: 22px clamp(20px, 5vw, 72px);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -65,11 +67,12 @@
     button {
       border: 1px solid #ee9ca744;
       border-radius: 999px;
-      padding: 11px 18px;
+      padding: 12px 20px;
       background: #ee9ca70d;
       color: #f4cbd0;
       font: 500 10px ui-monospace, monospace;
       letter-spacing: .04em;
+      white-space: nowrap;
       cursor: pointer;
       transition: background .25s ease, border-color .25s ease, transform .25s ease;
     }
@@ -116,13 +119,14 @@
       z-index: 1;
       display: grid;
       place-items: center;
-      width: min(90vw, 1280px);
-      height: min(62vh, 650px);
+      width: min(88vw, 1280px);
+      height: min(60vh, 650px);
+      padding: 0 22px 48px;
       overflow: hidden;
-      border: 1px solid #f4c6cc2b;
+      border: 1px solid #f4c6cc38;
       border-radius: clamp(18px, 3vw, 34px);
       background: radial-gradient(ellipse at 50% 45%, #39232b 0, #19151d 58%, #100f15 100%);
-      box-shadow: 0 36px 100px #0008, 0 0 90px #e58b9910, inset 0 1px #ffffff12;
+      box-shadow: 0 36px 100px #0009, 0 0 90px #e58b9910, inset 0 1px #ffffff12;
       animation: frame-arrive 1.4s cubic-bezier(.2,.8,.2,1) both;
     }
 
@@ -165,12 +169,17 @@
       position: absolute;
       z-index: 4;
       left: clamp(16px, 3vw, 34px);
-      bottom: clamp(14px, 2.5vw, 28px);
-      color: #f1d8d2b8;
+      bottom: 16px;
+      padding: 8px 12px;
+      border: 1px solid #f4c6cc18;
+      border-radius: 999px;
+      background: #100f15c9;
+      color: #f1d8d2d9;
       font: 10px ui-monospace, monospace;
       letter-spacing: .16em;
       text-transform: uppercase;
       text-shadow: 0 1px 12px #000;
+      backdrop-filter: blur(10px);
     }
 
     .frame-caption::before {
@@ -178,7 +187,7 @@
       display: inline-block;
       width: 5px;
       height: 5px;
-      margin: 0 9px 2px 0;
+      margin: 0 9px 1px 0;
       border-radius: 50%;
       background: var(--rose);
       box-shadow: 0 0 12px var(--rose);
@@ -203,12 +212,12 @@
     }
 
     @media (max-width: 560px) {
-      header { align-items: flex-start; padding-top: 18px; padding-bottom: 16px; }
-      .controls { gap: 8px; }
+      header { flex-wrap: wrap; align-items: flex-start; padding-top: 18px; padding-bottom: 16px; }
+      .controls { width: 100%; justify-content: flex-end; gap: 8px; }
       #status { display: none; }
       button { padding: 10px 13px; font-size: 9px; }
       main { padding-inline: 10px; }
-      .portrait-frame { width: 96vw; height: min(52vw, 240px); }
+      .portrait-frame { width: 96vw; height: min(68vw, 300px); padding: 0 10px 44px; }
       main::after { inset-inline: 0; opacity: .2; }
       footer { padding-block: 14px; font-size: 9px; }
       footer span:last-child { max-width: 45%; }
@@ -287,8 +296,8 @@
       ctx.font = font;
       const cellWidth = ctx.measureText("M").width;
       const lineHeight = fontSize * 1.2;
-      const maxColumns = Math.max(1, Math.floor((bounds.width - 24) / cellWidth));
-      const maxRows = Math.max(1, Math.floor((bounds.height - 20) / lineHeight));
+      const maxColumns = Math.max(1, Math.floor((bounds.width - 44) / cellWidth));
+      const maxRows = Math.max(1, Math.floor((bounds.height - 68) / lineHeight));
       const charAspect = cellWidth / lineHeight;
       const imageAspect =
         (EYE_CROP.width * image.naturalWidth) /
@@ -395,11 +404,11 @@
         x: Math.random() * sceneWidth,
         y: initial ? Math.random() * sceneHeight : sceneHeight + size,
         size,
-        speed: 16 + Math.random() * 24,
-        drift: 10 + Math.random() * 26,
+        speed: 12 + Math.random() * 18,
+        drift: 8 + Math.random() * 20,
         phase: Math.random() * Math.PI * 2,
         color: Math.random() < 0.5 ? "#ff9ba9" : "#d1a9ec",
-        opacity: 0.055 + Math.random() * 0.075
+        opacity: 0.025 + Math.random() * 0.04
       });
     }
 
@@ -416,7 +425,7 @@
         spriteCtx.textBaseline = "middle";
         spriteCtx.fillStyle = color;
         spriteCtx.shadowColor = color;
-        spriteCtx.shadowBlur = 8;
+        spriteCtx.shadowBlur = 5;
         spriteCtx.fillText("♥", sprite.width / 2, sprite.height / 2);
         heartSprites.set(key, sprite);
       }
