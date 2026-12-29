@@ -277,7 +277,7 @@
     let lastHeartFrame = 0;
     let audioContext = null;
     let musicGain = null;
-    const HEART_COUNT = 16;
+    const HEART_COUNT = 24;
 
     function fitGrid() {
       const bounds = document.querySelector(".portrait-frame").getBoundingClientRect();
@@ -389,7 +389,7 @@
     }
 
     function addHeart(initial = false) {
-      const size = 10 + Math.random() * 12;
+      const size = 14 + Math.random() * 14;
       hearts.push({
         x: Math.random() * sceneWidth,
         y: initial ? Math.random() * sceneHeight : sceneHeight + size,
