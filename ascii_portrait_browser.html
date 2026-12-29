@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Closer — ASCII Portrait</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #09090d;
+      color: #f5f0ec;
+      --rose: #ee9ca7;
+      --lavender: #c6a9e8;
+      --muted: #a69da4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 52%, #241a24 0, #111016 38%, #09090d 76%);
+    }
+
+    header, footer {
+      width: min(100%, 1500px);
+      margin-inline: auto;
+      padding: 20px clamp(20px, 5vw, 72px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    header { position: relative; z-index: 2; border-bottom: 1px solid #ffffff0c; }
+    footer { border-top: 1px solid #ffffff0c; color: var(--muted); font-size: 11px; letter-spacing: .04em; }
+
+    .eyebrow {
+      color: var(--rose);
+      font-size: 9px;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 7px 0 0;
+      font: 500 clamp(20px, 2.4vw, 30px)/1 ui-serif, Georgia, serif;
+      letter-spacing: -.045em;
+    }
+
+    .controls { display: flex; align-items: center; gap: 16px; }
+
+    #status {
+      color: #d3b9c0;
+      font-size: 9px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    button {
+      border: 1px solid #ee9ca744;
+      border-radius: 999px;
+      padding: 11px 18px;
+      background: #ee9ca70d;
+      color: #f4cbd0;
+      font: 500 10px ui-monospace, monospace;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: background .25s ease, border-color .25s ease, transform .25s ease;
+    }
+
+    button:hover { background: #ee9ca71c; border-color: #ee9ca788; transform: translateY(-1px); }
+    button:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+    button:disabled { opacity: .48; cursor: wait; transform: none; }
+
+    main {
+      min-height: 0;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 28px clamp(14px, 5vw, 72px);
+      isolation: isolate;
+    }
+
+    main::before, main::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+
+    main::before {
+      z-index: -1;
+      width: min(72vw, 980px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #dc82961a;
+      filter: blur(100px);
+      animation: breathe 8s ease-in-out infinite alternate;
+    }
+
+    main::after {
+      z-index: 2;
+      inset: 28px 0;
+      background: linear-gradient(90deg, #09090d 0%, transparent 14%, transparent 86%, #09090d 100%);
+      opacity: .35;
+    }
+
+    .portrait-frame {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(90vw, 1280px);
+      height: min(62vh, 650px);
+      overflow: hidden;
+      border: 1px solid #f4c6cc2b;
+      border-radius: clamp(18px, 3vw, 34px);
+      background: radial-gradient(ellipse at 50% 45%, #39232b 0, #19151d 58%, #100f15 100%);
+      box-shadow: 0 36px 100px #0008, 0 0 90px #e58b9910, inset 0 1px #ffffff12;
+      animation: frame-arrive 1.4s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    #portrait {
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 8px 26px #e58b9920);
+      transform: scale(.94);
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    #hearts {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .frame-glow {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        linear-gradient(180deg, #f8d3d50b, transparent 26%, transparent 76%, #dc82960b),
+        radial-gradient(ellipse at 50% 50%, transparent 45%, #0b090f66 100%);
+    }
+
+    .frame-caption {
+      position: absolute;
+      z-index: 4;
+      left: clamp(16px, 3vw, 34px);
+      bottom: clamp(14px, 2.5vw, 28px);
+      color: #f1d8d2b8;
+      font: 10px ui-monospace, monospace;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 12px #000;
+    }
+
+    .frame-caption::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin: 0 9px 2px 0;
+      border-radius: 50%;
+      background: var(--rose);
+      box-shadow: 0 0 12px var(--rose);
+      animation: dot-pulse 2s ease-in-out infinite;
+    }
+
+    footer span:last-child { color: #847985; text-align: right; }
+
+    @keyframes breathe {
+      from { transform: scale(.9); opacity: .55; }
+      to { transform: scale(1.12); opacity: 1; }
+    }
+
+    @keyframes frame-arrive {
+      from { opacity: 0; transform: translateY(14px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes dot-pulse {
+      0%, 100% { opacity: .6; }
+      50% { opacity: 1; }
+    }
+
+    @media (max-width: 560px) {
+      header { align-items: flex-start; padding-top: 18px; padding-bottom: 16px; }
+      .controls { gap: 8px; }
+      #status { display: none; }
+      button { padding: 10px 13px; font-size: 9px; }
+      main { padding-inline: 10px; }
+      .portrait-frame { width: 96vw; height: min(52vw, 240px); }
+      main::after { inset-inline: 0; opacity: .2; }
+      footer { padding-block: 14px; font-size: 9px; }
+      footer span:last-child { max-width: 45%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="eyebrow">A little closer · a little softer</div>
+      <h1>Eyes that feel like home</h1>
+    </div>
+    <div class="controls">
+      <span id="status" aria-live="polite">Loading the music</span>
+      <button id="replay" type="button" disabled>Play with music</button>
+    </div>
+  </header>
+  <main>
+    <canvas id="hearts" aria-hidden="true"></canvas>
+    <div class="portrait-frame">
+      <canvas id="portrait" aria-label="Animated ASCII close-up of the eyes in the portrait"></canvas>
+      <div class="frame-glow" aria-hidden="true"></div>
+      <div class="frame-caption">A moment, held close</div>
+    </div>
+  </main>
+  <footer>
+    <span>Made of little moments <span aria-hidden="true">✦</span></span>
+    <span>Look closer · stay a little longer</span>
+  </footer>
+  <script>
+    "use strict";
+
+    const ASCII_RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+    const FPS = 30;
+    const CHARACTER_FLIGHT_SECONDS = 4.0;
+    const EYE_CROP = { x: 0.17, y: 0.30, width: 0.48, height: 0.17 };
+    const image = new Image();
+    image.src = "IMG.jpg";
+    const music = new Audio("music.mp3");
+    music.preload = "auto";
+    const AudioContextClass = window.AudioContext;
+
+    const canvas = document.querySelector("#portrait");
+    const ctx = canvas.getContext("2d");
+    const heartsCanvas = document.querySelector("#hearts");
+    const heartsCtx = heartsCanvas.getContext("2d");
+    const status = document.querySelector("#status");
+    const hearts = [];
+    let cells = [];
+    let grid = null;
+    let playing = false;
+    let imageReady = false;
+    let musicReady = false;
+    let frameId = 0;
+    let lastFrameAt = 0;
+    let sceneWidth = 0;
+    let sceneHeight = 0;
+    let lastHeartFrame = 0;
+    let audioContext = null;
+    let musicGain = null;
+
+    function fitGrid() {
+      const bounds = document.querySelector(".portrait-frame").getBoundingClientRect();
+      const fontSize = Math.max(8, Math.min(14, bounds.width / 85));
+      const font = `${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+      ctx.font = font;
+      const cellWidth = ctx.measureText("M").width;
+      const lineHeight = fontSize * 1.2;
+      const maxColumns = Math.max(1, Math.floor((bounds.width - 24) / cellWidth));
+      const maxRows = Math.max(1, Math.floor((bounds.height - 20) / lineHeight));
+      const charAspect = cellWidth / lineHeight;
+      const imageAspect =
+        (EYE_CROP.width * image.naturalWidth) /
+        (EYE_CROP.height * image.naturalHeight);
+      const idealColumnsPerRow = imageAspect / charAspect;
+      const rows = Math.max(1, Math.min(maxRows, Math.floor(maxColumns / idealColumnsPerRow)));
+      const columns = Math.max(1, Math.min(maxColumns, Math.round(rows * idealColumnsPerRow)));
+      const sample = document.createElement("canvas");
+      sample.width = columns;
+      sample.height = rows;
+      const sampleContext = sample.getContext("2d", { willReadFrequently: true });
+      sampleContext.imageSmoothingEnabled = true;
+      sampleContext.imageSmoothingQuality = "high";
+      sampleContext.drawImage(
+        image,
+        EYE_CROP.x * image.naturalWidth,
+        EYE_CROP.y * image.naturalHeight,
+        EYE_CROP.width * image.naturalWidth,
+        EYE_CROP.height * image.naturalHeight,
+        0,
+        0,
+        columns,
+        rows
+      );
+      const pixels = sampleContext.getImageData(0, 0, columns, rows).data;
+      cells = new Array(columns * rows);
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < columns; x++) {
+          const index = y * columns + x;
+          const offset = index * 4;
+          const red = pixels[offset];
+          const green = pixels[offset + 1];
+          const blue = pixels[offset + 2];
+          const luminance = red * 0.2126 + green * 0.7152 + blue * 0.0722;
+          const xProgress = x / Math.max(1, columns - 1);
+          const yProgress = y / Math.max(1, rows - 1);
+          const leftEyeDistance = Math.hypot(
+            (xProgress - 0.34) / 0.34,
+            (yProgress - 0.52) / 0.72
+          );
+          const rightEyeDistance = Math.hypot(
+            (xProgress - 0.70) / 0.34,
+            (yProgress - 0.52) / 0.72
+          );
+          const eyeDistance = Math.min(leftEyeDistance, rightEyeDistance) / 2.1;
+          let noiseSeed = Math.imul(index + 1, 0x45d9f3b);
+          noiseSeed = Math.imul(noiseSeed ^ (noiseSeed >>> 16), 0x45d9f3b);
+          noiseSeed ^= noiseSeed >>> 16;
+          const noise = (noiseSeed >>> 0) / 4294967296;
+          const centerX = (columns - 1) / 2;
+          const centerY = (rows - 1) / 2;
+          const rayX = x - centerX;
+          const rayY = y - centerY;
+          const rayLength = Math.hypot(rayX, rayY);
+          const angle = noise * Math.PI * 2;
+          const directionX = rayLength ? rayX / rayLength : Math.cos(angle);
+          const directionY = rayLength ? rayY / rayLength : Math.sin(angle);
+          const edgeDistance = 1 / Math.max(
+            Math.abs(directionX) / Math.max(1, centerX),
+            Math.abs(directionY) / Math.max(1, centerY)
+          );
+          const outsideDistance = edgeDistance + Math.max(columns, rows) * 0.12;
+          const curve = (noise - 0.5) * Math.min(columns, rows) * 0.16;
+          cells[index] = {
+            x, y, red, green, blue,
+            glyph: ASCII_RAMP[Math.min(ASCII_RAMP.length - 1, Math.floor(luminance / 256 * ASCII_RAMP.length))],
+            revealAt: 0.04 + Math.min(1, eyeDistance) * 0.78 + noise * 0.14,
+            startX: centerX + directionX * outsideDistance,
+            startY: centerY + directionY * outsideDistance,
+            controlX: (centerX + directionX * outsideDistance + x) / 2 - directionY * curve,
+            controlY: (centerY + directionY * outsideDistance + y) / 2 + directionX * curve
+          };
+        }
+      }
+
+      const width = columns * cellWidth;
+      const height = rows * lineHeight;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.ceil(width * dpr);
+      canvas.height = Math.ceil(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = font;
+      ctx.textBaseline = "top";
+      grid = { columns, rows, cellWidth, lineHeight, width, height };
+      draw(music.currentTime, music.duration);
+    }
+
+    function resizeHeartCanvas() {
+      const bounds = document.querySelector("main").getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      sceneWidth = bounds.width;
+      sceneHeight = bounds.height;
+      heartsCanvas.width = Math.ceil(sceneWidth * dpr);
+      heartsCanvas.height = Math.ceil(sceneHeight * dpr);
+      heartsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function addHeart(initial = false) {
+      const size = 8 + Math.random() * 10;
+      hearts.push({
+        x: Math.random() * sceneWidth,
+        y: initial ? Math.random() * sceneHeight : sceneHeight + size,
+        size,
+        speed: 18 + Math.random() * 28,
+        drift: 8 + Math.random() * 22,
+        phase: Math.random() * Math.PI * 2,
+        color: Math.random() < 0.5 ? "#ff9ba9" : "#d1a9ec",
+        opacity: 0.12 + Math.random() * 0.12
+      });
+    }
+
+    function animateHearts(now) {
+      const dt = lastHeartFrame ? Math.min(0.05, (now - lastHeartFrame) / 1000) : 0;
+      lastHeartFrame = now;
+      heartsCtx.clearRect(0, 0, sceneWidth, sceneHeight);
+
+      while (hearts.length < 9) addHeart(true);
+      for (let index = hearts.length - 1; index >= 0; index--) {
+        const heart = hearts[index];
+        heart.y -= heart.speed * dt;
+        heart.x += Math.sin(now / 1700 + heart.phase) * heart.drift * dt;
+        if (heart.y < -heart.size) {
+          hearts.splice(index, 1);
+          addHeart();
+          continue;
+        }
+
+        const fadeIn = Math.min(1, (sceneHeight + heart.size - heart.y) / 100);
+        const fadeOut = Math.min(1, (heart.y + heart.size) / 100);
+        heartsCtx.globalAlpha = heart.opacity * fadeIn * fadeOut;
+        heartsCtx.fillStyle = heart.color;
+        heartsCtx.shadowColor = heart.color;
+        heartsCtx.shadowBlur = 12;
+        heartsCtx.font = `${heart.size}px Georgia, serif`;
+        heartsCtx.textAlign = "center";
+        heartsCtx.textBaseline = "middle";
+        heartsCtx.fillText("♥", heart.x, heart.y);
+      }
+
+      heartsCtx.globalAlpha = 1;
+      heartsCtx.shadowBlur = 0;
+      requestAnimationFrame(animateHearts);
+    }
+
+    function draw(elapsed, duration = music.duration) {
+      if (!grid || !Number.isFinite(duration) || duration <= 0) return;
+      const { columns, rows, cellWidth, lineHeight, width, height } = grid;
+      ctx.clearRect(0, 0, width, height);
+      const progress = Math.min(1, elapsed / duration);
+      const zoomProgress = progress;
+      const easedZoom = zoomProgress * zoomProgress * (3 - 2 * zoomProgress);
+      canvas.style.transform = `scale(${0.94 + easedZoom * 0.18})`;
+      const flightDuration = Math.min(CHARACTER_FLIGHT_SECONDS, duration * 0.2);
+      const staggerDuration = Math.max(0, duration - flightDuration - 0.2);
+
+      for (const cell of cells) {
+        const flightStart = cell.revealAt * staggerDuration;
+        const rawFlight = Math.max(
+          0,
+          Math.min(1, (elapsed - flightStart) / flightDuration)
+        );
+        if (elapsed < flightStart) continue;
+
+        const flight = rawFlight * rawFlight * (3 - 2 * rawFlight);
+        const inverseFlight = 1 - flight;
+        const x =
+          (inverseFlight * inverseFlight * cell.startX
+            + 2 * inverseFlight * flight * cell.controlX
+            + flight * flight * cell.x) * cellWidth;
+        const y =
+          (inverseFlight * inverseFlight * cell.startY
+            + 2 * inverseFlight * flight * cell.controlY
+            + flight * flight * cell.y) * lineHeight;
+        const warmth = 1 - flight;
+        const red = cell.red + (244 - cell.red) * warmth * 0.32;
+        const green = cell.green + (205 - cell.green) * warmth * 0.32;
+        const blue = cell.blue + (218 - cell.blue) * warmth * 0.32;
+        ctx.fillStyle = `rgb(${Math.round(red)} ${Math.round(green)} ${Math.round(blue)})`;
+
+        if (rawFlight < 1) {
+          const tailProgress = Math.max(0, rawFlight - 0.055);
+          const tail = tailProgress * tailProgress * (3 - 2 * tailProgress);
+          const inverseTail = 1 - tail;
+          const tailX =
+            (inverseTail * inverseTail * cell.startX
+              + 2 * inverseTail * tail * cell.controlX
+              + tail * tail * cell.x) * cellWidth;
+          const tailY =
+            (inverseTail * inverseTail * cell.startY
+              + 2 * inverseTail * tail * cell.controlY
+              + tail * tail * cell.y) * lineHeight;
+          ctx.globalAlpha = 0.12 * (1 - flight);
+          ctx.fillText(cell.glyph, tailX, tailY);
+        }
+
+        ctx.globalAlpha = flight;
+        ctx.fillText(cell.glyph, x, y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function animate(now) {
+      if (!playing) return;
+      if (now - lastFrameAt >= 1000 / FPS) {
+        lastFrameAt = now;
+        const elapsed = Math.min(music.duration, music.currentTime);
+        draw(elapsed, music.duration);
+        if (!musicGain) {
+          const fadeDuration = Math.min(2.6, music.duration * 0.15);
+          const fadeStart = music.duration - fadeDuration;
+          music.volume = Math.max(0, Math.min(1, (music.duration - elapsed) / fadeDuration));
+          if (elapsed < fadeStart) music.volume = 1;
+        }
+        if (status.textContent !== "Drawing every little detail") {
+          status.textContent = "Drawing every little detail";
+        }
+      }
+      frameId = requestAnimationFrame(animate);
+    }
+
+    async function replay() {
+      cancelAnimationFrame(frameId);
+      playing = false;
+      music.pause();
+      music.currentTime = 0;
+      music.volume = 1;
+      draw(0, music.duration);
+      lastFrameAt = 0;
+      status.textContent = "Starting the music";
+      try {
+        if (AudioContextClass) {
+          if (!audioContext) {
+            audioContext = new AudioContextClass();
+            musicGain = audioContext.createGain();
+            const musicSource = audioContext.createMediaElementSource(music);
+            musicSource.connect(musicGain);
+            musicGain.connect(audioContext.destination);
+          }
+          await audioContext.resume();
+          const now = audioContext.currentTime;
+          const fadeDuration = Math.min(2.6, music.duration * 0.15);
+          musicGain.gain.cancelScheduledValues(now);
+          musicGain.gain.setValueAtTime(1, now);
+          musicGain.gain.setValueAtTime(1, now + music.duration - fadeDuration);
+          musicGain.gain.exponentialRampToValueAtTime(0.0001, now + music.duration);
+        }
+        await music.play();
+        playing = true;
+        status.textContent = "Drawing every little detail";
+        frameId = requestAnimationFrame(animate);
+      } catch (error) {
+        status.textContent = "Music could not start — tap to try again";
+      }
+    }
+
+    image.addEventListener("load", () => {
+      fitGrid();
+      imageReady = true;
+      updateReadyState();
+    }, { once: true });
+    image.addEventListener("error", () => {
+      status.textContent = "Could not load IMG.jpg";
+      document.querySelector("#replay").disabled = true;
+    }, { once: true });
+    music.addEventListener("loadedmetadata", () => {
+      if (!Number.isFinite(music.duration) || music.duration <= 0) {
+        status.textContent = "Could not read music duration";
+        return;
+      }
+      musicReady = true;
+      updateReadyState();
+    }, { once: true });
+    music.addEventListener("error", () => {
+      status.textContent = "Could not load music.mp3";
+      document.querySelector("#replay").disabled = true;
+    }, { once: true });
+    music.addEventListener("ended", () => {
+      playing = false;
+      cancelAnimationFrame(frameId);
+      draw(music.duration, music.duration);
+      music.volume = 0;
+      status.textContent = "A moment, held close";
+      document.querySelector("#replay").textContent = "Replay with music";
+    });
+    window.addEventListener("resize", () => {
+      resizeHeartCanvas();
+      if (image.complete && image.naturalWidth) fitGrid();
+    });
+    document.querySelector("#replay").addEventListener("click", replay);
+    function updateReadyState() {
+      if (!imageReady || !musicReady) return;
+      draw(music.duration, music.duration);
+      status.textContent = "Ready when you are";
+      const replayButton = document.querySelector("#replay");
+      replayButton.disabled = false;
+      replayButton.textContent = "Play with music";
+    }
+
+    resizeHeartCanvas();
+    requestAnimationFrame(animateHearts);
+  </script>
+</body>
+</html>
