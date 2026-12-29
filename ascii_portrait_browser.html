@@ -235,8 +235,8 @@
     </div>
   </header>
   <main>
-    <canvas id="hearts" aria-hidden="true"></canvas>
     <div class="portrait-frame">
+      <canvas id="hearts" aria-hidden="true"></canvas>
       <canvas id="portrait" aria-label="Animated ASCII close-up of the eyes in the portrait"></canvas>
       <div class="frame-glow" aria-hidden="true"></div>
       <div class="frame-caption">A moment, held close</div>
@@ -380,7 +380,7 @@
     }
 
     function resizeHeartCanvas() {
-      const bounds = document.querySelector("main").getBoundingClientRect();
+      const bounds = document.querySelector(".portrait-frame").getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       sceneWidth = bounds.width;
       sceneHeight = bounds.height;
